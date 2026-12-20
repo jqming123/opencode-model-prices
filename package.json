@@ -1,20 +1,21 @@
 {
   "name": "model-prices",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
+  "description": "OpenCode model price comparison panel with effective Go pricing and usage",
   "exports": {
-    ".": "./server.js",
-    "./gui-experimental": "./dist/gui-experimental.cjs"
+    "./gui-experimental": "./gui/plugin.toml"
   },
+  "files": [
+    "gui"
+  ],
   "scripts": {
-    "bundle": "vite build",
-    "watch": "vite build --watch"
+    "typecheck": "tsc -p gui --noEmit",
+    "test": "node --test tests/*.test.ts"
   },
   "devDependencies": {
-    "@opencode/plugin": "2.2.7",
-    "solid-js": "1.9.9",
-    "vite": "^7.0.0",
-    "vite-plugin-solid": "^2.11.0"
+    "@opencode/plugin": "2.6.6",
+    "typescript": "^5.9.3"
   }
 }

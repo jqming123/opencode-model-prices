@@ -1,0 +1,14 @@
+#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
+id = "model-prices"
+name = "Model prices"
+version = "0.2.0"
+contract = "1.22"
+description = "Compare model pricing, effective OpenCode Go prices, and Go usage in the side panel."
+entry = "init.ts"
+capabilities = ["network"]
+
+[[stores]]
+name = "actualPrice"
+
+[[stores]]
+name = "plan"
