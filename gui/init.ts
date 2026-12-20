@@ -90,11 +90,6 @@ export default plugin.defineWindow((ctx) => {
 
   let disposed = false
 
-  function planLabel(plan: PlanId): string {
-    const entry = PLANS.find((item) => item.id === plan) ?? PLANS[0]
-    return t("panel.planOption", { plan: entry.label, fee: entry.fee })
-  }
-
   function failUsage(kind: UsageErrorKind, detail: string | null) {
     usageErrorKind = kind
     usageErrorDetail = detail
@@ -268,7 +263,6 @@ export default plugin.defineWindow((ctx) => {
   }
 
   function renderUsageSection(view: View): UiNode {
-    const planId = currentPlan()
     const rows: UiNode[] = []
     if (usage) {
       rows.push(usageRow(view, "rolling", t("usage.rolling"), usage.rolling))
@@ -297,7 +291,6 @@ export default plugin.defineWindow((ctx) => {
     return ui.col({ gap: 6, pad: 8, radius: 8, fill: "surface-1", border: "border-weak" }, [
       ui.row({ gap: 6, align: "center" }, [
         ui.text(t("usage.title"), { size: 12, weight: "semibold", grow: 1 }),
-        ui.text(t("usage.plan", { plan: planLabel(planId) }), { size: 11, color: "text-weaker" }),
         ui.button({
           text: t("usage.refresh"),
           size: "small",
@@ -415,6 +408,30 @@ export default plugin.defineWindow((ctx) => {
           localChanged.Fire()
         }),
       }),
+      ui.text(t("panel.plan"), { size: 11, color: "text-weaker" }),
+      ui.select({
+        options: PLANS.map((entry) => ({
+          value: entry.id,
+          label: t("panel.planOption", { plan: entry.label, fee: entry.fee }),
+        })),
+        value: planId,
+        onChange: view.Handler((event) => {
+          if (isPlanId(event.value)) planStore.Set(event.value)
+        }),
+      }),
+    ])
+
+    const actualChildren: UiNode[] = [
+      ui.button({
+        text: t("panel.actualPrice"),
+        size: "small",
+        variant: actual ? "neutral" : "ghost",
+        icon: actual ? "check" : undefined,
+        help: t("panel.actualPriceHint"),
+        onPress: view.Handler(() => {
+          actualStore.Set(!actualStore.Get())
+        }),
+      }),
       ui.button({
         text: t("panel.free"),
         size: "small",
@@ -429,35 +446,7 @@ export default plugin.defineWindow((ctx) => {
       ...(!showFree && hiddenFree > 0
         ? [ui.text(t("panel.freeHidden", { count: hiddenFree }), { size: 11, color: "text-weaker" })]
         : []),
-    ])
-
-    const actualChildren: UiNode[] = [
-      ui.button({
-        text: t("panel.actualPrice"),
-        size: "small",
-        variant: actual ? "neutral" : "ghost",
-        icon: actual ? "check" : undefined,
-        help: t("panel.actualPriceHint"),
-        onPress: view.Handler(() => {
-          actualStore.Set(!actualStore.Get())
-        }),
-      }),
     ]
-    if (actual) {
-      actualChildren.push(
-        ui.segmented({
-          items: PLANS.map((entry) => ({
-            id: entry.id,
-            label: t("panel.planOption", { plan: entry.label, fee: entry.fee }),
-          })),
-          value: planId,
-          showLabels: true,
-          onChange: view.Handler((event) => {
-            if (isPlanId(event.value)) planStore.Set(event.value)
-          }),
-        }),
-      )
-    }
     const actualRow = ui.row({ gap: 6, align: "center", wrap: true }, actualChildren)
 
     const statusChildren: UiNode[] = []
