@@ -1,5 +1,7 @@
 # model-prices
 
+中文 | [English](./README.en.md)
+
 OpenCode Desktop GUI 插件（Psychoscript，contract 1.22）：在会话侧栏对比模型价格，显示 OpenCode Go 实际价格与用量进度。
 
 仓库：<https://github.com/jqming123/opencode-model-prices>
@@ -105,15 +107,3 @@ tests/
 - 套餐档位是手动选择的（官方没有读取当前订阅档位的公开接口），默认 Go $10。
 - Go 用量需要本机存在活动的 `opencode-go` API key；没有时用量区会提示无 key。
 - GUI 插件接口目前是 experimental（contract 1.22），桌面端升级后如果接口有变化，需要跟着调整。
-
-## Git 仓库
-
-本目录是一个独立的 Git 仓库，默认分支为 `main`，`node_modules/` 已被忽略。远程 `origin` 指向 <https://github.com/jqming123/opencode-model-prices>。
-
-修改后推送：
-
-```bash
-git add .
-git commit -m "Update model prices plugin"
-git push
-```
