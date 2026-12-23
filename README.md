@@ -2,7 +2,7 @@
 
 中文 | [English](./README.en.md)
 
-OpenCode Desktop GUI 插件（Psychoscript，contract 1.22）：在会话侧栏对比模型价格，显示 OpenCode Go 实际价格与用量进度。
+OpenCode Desktop GUI 插件（Psychoscript，contract 1.22）：在会话侧栏对比模型价格，显示 OpenCode Go 套餐折算价与用量进度。
 
 仓库：<https://github.com/jqming123/opencode-model-prices>
 
@@ -67,13 +67,13 @@ npm run typecheck # tsc -p gui --noEmit
 ## 功能
 
 - 侧边栏 **Model prices** 面板：列出当前可用模型，显示上下文窗口、输入 / 输出 / 缓存读写单价（USD / 1M tokens）；支持搜索、按输入价 / 输出价 / 名称排序并切换正序 / 倒序；点击行直接切换当前模型。
-- 默认隐藏免费模型（所有计价档 input 均为 0），点 **Actual price** 同行的 **Free** 可临时显示，并提示隐藏了多少个。
+- 默认隐藏免费模型（所有计价档 input 均为 0），点 **Estimated plan price** 同行的 **Free** 可临时显示，并提示隐藏了多少个。
 - 会话标题栏徽章：显示当前模型的输入 / 输出单价（标题栏空间不足时显示紧凑的 `$in / $out`）。
 - **Plan** 下拉框常驻工具栏，可选 **Go $10**（默认）/ **Go Plus $40** / **Go Teams $20**，选择会持久化。
-- **Actual price** 开关：按套餐月费与模型月度额度折算实际价格，并持久化：
-  - 公式：`实际价格 = 标价 × 套餐月费 ÷ 该模型月度额度`。
+- **Estimated plan price** 开关：按标准月付价格及该模型月度额度全部用满的假设，估算套餐折算单价，并持久化：
+  - 公式：`套餐折算价 = 标价 × 标准套餐月费 ÷ 该模型月度额度`。
   - 只对 `opencode-go` 提供商且有月度额度数据的模型生效；非 Go 模型、免费模型、缺少额度数据或额度表加载失败时回退显示标价并给出提示。
-  - 开启后列表价格、排序、悬停的计价档明细和标题栏徽章都按所选套餐的实际价格显示；折算模型带 `×倍率` 标签，悬停明细同时列出标价。
+  - 开启后列表价格、排序、悬停的计价档明细和标题栏徽章都按所选套餐的折算价显示；折算模型带 `×倍率` 标签，悬停明细同时列出标价。
 - **OpenCode Go usage** 用量卡片：显示 5 小时滚动（rolling）/ 每周（weekly）/ 每月（monthly）三个窗口的已用百分比、进度条、限流（rate-limited）状态与重置倒计时；点 **Refresh** 手动刷新，面板获得焦点和提交消息后也会刷新，后台每 60 秒自动刷新。同一份用量还会同步到模型选择器头部（`Models.SetGoUsage`）。没有本地 Go API key、离线或接口失败时显示对应提示，不影响价格列表。
 - 打开方式：会话侧栏 **+** 菜单 → **Model prices**；`Ctrl+P` → **Model prices**；或输入 `/prices`。
 - 插件开关与审批：Desktop **Settings › Extensions › Plugins**。
@@ -103,7 +103,7 @@ tests/
 
 ## 已知限制
 
-- Go 实际价格依赖 `inference/go/v1/models` 返回的月度额度；额度缺失或接口不可用时按标价显示。
+- Go 套餐折算价依赖 `inference/go/v1/models` 返回的月度额度；额度缺失或接口不可用时按标价显示。
 - 套餐档位是手动选择的（官方没有读取当前订阅档位的公开接口），默认 Go $10。
 - Go 用量需要本机存在活动的 `opencode-go` API key；没有时用量区会提示无 key。
 - GUI 插件接口目前是 experimental（contract 1.22），桌面端升级后如果接口有变化，需要跟着调整。
