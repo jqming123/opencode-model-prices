@@ -72,7 +72,7 @@ npm run typecheck # tsc -p gui --noEmit
 - **Plan** dropdown (always visible): select **Go $10** (default) / **Go Plus $40** / **Go Teams $20**. The selection is persisted.
 - **Estimated plan price** toggle: estimates unit prices assuming standard monthly billing and full use of that model’s monthly allowance, and persists the setting:
   - Formula: `estimated plan price = list price × monthly plan fee ÷ model monthly allowance`.
-  - Applies only to `opencode-go` models that have monthly allowance data. Non-Go models, free models, missing allowance data, or a failed allowance fetch fall back to list prices with a notice.
+  - Applies only to `opencode-go` models that have monthly allowance data. Non-Go models, free models and models without allowance data show list prices. If an allowance fetch fails, the plugin clears cached allowances, falls back to list prices, and displays a warning in the panel and Go model header badge. Estimated plan prices return automatically after a successful retry.
   - When enabled, list prices, sorting, tier tooltips, and the header badge all use estimated plan prices. Discounted models show a `×multiplier` badge, and tooltips include the original list prices.
 - **OpenCode Go usage** card: shows 5-hour rolling / weekly / monthly usage percentage, progress bars, rate-limited status, and reset countdowns. **Refresh** updates manually; usage also refreshes when the panel gains focus and after a message is submitted, and auto-refreshes every 60 seconds in the background. The same usage data is synced to the model picker header (`Models.SetGoUsage`). If there is no local Go API key, or the request is offline/fails, a notice is shown without affecting the price list.
 - Entry points: session side panel **+** menu → **Model prices**; `Ctrl+P` → **Model prices**; or type `/prices`.
@@ -103,7 +103,7 @@ tests/
 
 ## Known limitations
 
-- Estimated Go plan prices depend on monthly allowance data from `inference/go/v1/models`; when allowance data is missing or unavailable, list prices are shown.
+- Estimated Go plan prices depend on monthly allowance data from `inference/go/v1/models`; if retrieval fails, cached allowances are cleared and list prices are shown until a successful refresh.
 - The plan is selected manually (there is no public official API for reading the current subscription plan); default is Go $10.
 - Go usage requires an active local `opencode-go` API key; otherwise the usage section shows a no-key notice.
 - The GUI plugin API is currently experimental (contract 1.22). Desktop upgrades may require plugin updates if the API changes.

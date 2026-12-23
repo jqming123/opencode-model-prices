@@ -123,7 +123,11 @@ export default plugin.defineWindow((ctx) => {
       quotasAt = Date.now()
       quotasError = null
     } catch (error) {
-      if (!disposed) quotasError = errorMessage(error)
+      if (!disposed) {
+        quotas = null
+        quotasAt = 0
+        quotasError = errorMessage(error)
+      }
     } finally {
       quotasRefreshing = false
       quotasLoading = false
@@ -452,17 +456,12 @@ export default plugin.defineWindow((ctx) => {
     const statusChildren: UiNode[] = []
     if (actual) {
       statusChildren.push(ui.text(t("panel.actualNote"), { size: 11, color: "text-weaker" }))
-      if (quotasLoading && !quotas) {
-        statusChildren.push(ui.text(t("panel.quotasLoading"), { size: 11, color: "text-weaker" }))
-      } else if (quotasError) {
+      if (quotasError) {
         statusChildren.push(
-          ui.text(
-            quotas
-              ? t("panel.quotasStale", { error: quotasError })
-              : t("panel.quotasError", { error: quotasError }),
-            { size: 11, color: "status-danger" },
-          ),
+          ui.text(t("panel.quotasError", { error: quotasError }), { size: 11, color: "status-danger" }),
         )
+      } else if (quotasLoading && !quotas) {
+        statusChildren.push(ui.text(t("panel.quotasLoading"), { size: 11, color: "text-weaker" }))
       }
     }
 
@@ -557,7 +556,9 @@ export default plugin.defineWindow((ctx) => {
       (entry) => entry.providerID === currentRef.providerId && entry.modelID === currentRef.modelId,
     )
     if (!model) return null
-    const pv = priceView(model, actualStore.Get(), currentPlan(), quotas)
+    const actual = actualStore.Get()
+    const showQuotaError = actual && model.providerID === "opencode-go" && quotasError !== null
+    const pv = priceView(model, actual, currentPlan(), quotas)
     const price = pv.primary
     const content =
       props.compact === true
@@ -567,10 +568,11 @@ export default plugin.defineWindow((ctx) => {
       `${model.name} · ${t("panel.input")} ${money(price?.input)} · ${t("panel.output")} ${money(price?.output)} ${t("panel.perMillion")}`,
     ]
     if (pv.discounted) helpLines.push(`${t("panel.actualNote")} (${formatMultiplier(pv.multiplier)})`)
-    return ui.text(content, {
+    if (showQuotaError) helpLines.push(t("panel.quotasError", { error: quotasError }))
+    return ui.text(showQuotaError ? `${content} ⚠` : content, {
       size: 13,
       weight: "medium",
-      color: "text-weak",
+      color: showQuotaError ? "status-warning" : "text-weak",
       tabular: true,
       noWrap: true,
       help: helpLines.join("\n"),
